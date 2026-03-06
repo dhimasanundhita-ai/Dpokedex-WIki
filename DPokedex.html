@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DPokedex</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;}
+
+body{
+background:linear-gradient(to bottom,#cc0000 0%,#cc0000 48%,#111 50%,#222 100%);
+color:#fff;
+min-height:100vh;
+overflow-x:hidden;
+}
+
+/* HEADER */
+header{
+background:#cc0000;
+padding:25px;
+text-align:center;
+box-shadow:0 5px 20px rgba(0,0,0,.5);
+}
+
+header h1{font-size:28px}
+header p{font-size:13px;opacity:.9;margin-top:5px;}
+
+.search-box{
+margin-top:15px;
+display:flex;
+justify-content:center;
+gap:10px;
+flex-wrap:wrap;
+}
+
+.search-box input,.search-box select{
+padding:10px 14px;
+border:none;
+border-radius:20px;
+outline:none;
+font-size:13px;
+}
+
+/* GEN BUTTONS */
+.gen-tabs{
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+gap:10px;
+padding:20px;
+background:#111;
+}
+
+.gen-tabs button{
+padding:8px 14px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+color:#fff;
+font-size:13px;
+transition:.3s;
+}
+
+.gen1{background:#4CAF50;}
+.gen2{background:#FF9800;}
+.gen3{background:#2196F3;}
+.gen4{background:#9C27B0;}
+.gen5{background:#607D8B;}
+.gen6{background:#E91E63;}
+.gen7{background:#795548;}
+.gen8{background:#00BCD4;}
+.gen9{background:#8BC34A;}
+
+.gen-tabs button:hover{
+transform:scale(1.08);
+}
+
+/* GRID */
+.container{
+padding:20px;
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(170px,1fr));
+gap:20px;
+}
+
+/* CARD */
+.card{
+background:#2b2b2b;
+border-radius:15px;
+padding:15px;
+text-align:center;
+transition:.3s;
+cursor:pointer;
+box-shadow:0 5px 15px rgba(0,0,0,.4);
+}
+
+.card:hover{
+transform:translateY(-5px);
+box-shadow:0 10px 25px rgba(0,0,0,.6);
+}
+
+.card img{
+width:110px;
+height:110px;
+object-fit:contain;
+}
+
+.number{
+font-size:12px;
+opacity:.7;
+margin-top:5px;
+}
+
+.name{
+text-transform:capitalize;
+font-size:15px;
+margin:5px 0;
+}
+
+/* TYPE BADGE */
+.type{
+padding:4px 10px;
+border-radius:20px;
+font-size:12px;
+margin:3px;
+display:inline-flex;
+align-items:center;
+gap:5px;
+font-weight:600;
+white-space:nowrap;
+}
+
+/* TYPE COLORS */
+.normal{background:#A8A77A}
+.fire{background:#EE8130}
+.water{background:#6390F0}
+.electric{background:#F7D02C;color:#000}
+.grass{background:#7AC74C}
+.ice{background:#96D9D6;color:#000}
+.fighting{background:#C22E28}
+.poison{background:#A33EA1}
+.ground{background:#E2BF65;color:#000}
+.flying{background:#A98FF3}
+.psychic{background:#F95587}
+.bug{background:#A6B91A}
+.rock{background:#B6A136}
+.ghost{background:#735797}
+.dragon{background:#6F35FC}
+.dark{background:#705746}
+.steel{background:#B7B7CE;color:#000}
+.fairy{background:#D685AD}
+
+/* MODAL */
+.modal{
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.7);
+display:none;
+justify-content:center;
+align-items:center;
+z-index:1000;
+}
+
+.modal-content{
+background:#2b2b2b;
+padding:25px;
+border-radius:15px;
+width:90%;
+max-width:400px;
+text-align:center;
+position:relative;
+}
+
+.close{
+position:absolute;
+top:10px;
+right:15px;
+cursor:pointer;
+font-size:20px;
+}
+
+.modal img{
+width:150px;
+}
+
+.stat{
+text-align:left;
+margin:8px 0;
+font-size:13px;
+}
+
+.play-btn{
+margin-top:10px;
+padding:8px 15px;
+border:none;
+border-radius:20px;
+cursor:pointer;
+background:#cc0000;
+color:#fff;
+}
+
+.loading{
+text-align:center;
+padding:40px;
+font-size:18px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>DPokedex Wiki</h1>
+<p>The Digital Pokémon Encyclopedia</p>
+
+<div class="search-box">
+<input type="text" id="search" placeholder="Search Pokémon...">
+
+<select id="typeFilter">
+<option value="">All Types</option>
+<option value="fire">Fire</option>
+<option value="water">Water</option>
+<option value="grass">Grass</option>
+<option value="electric">Electric</option>
+<option value="ground">Ground</option>
+<option value="dragon">Dragon</option>
+<option value="ghost">Ghost</option>
+<option value="fairy">Fairy</option>
+</select>
+</div>
+</header>
+
+<div class="gen-tabs">
+<button class="gen1" onclick="loadGen(1,151)">Gen 1</button>
+<button class="gen2" onclick="loadGen(152,251)">Gen 2</button>
+<button class="gen3" onclick="loadGen(252,386)">Gen 3</button>
+<button class="gen4" onclick="loadGen(387,493)">Gen 4</button>
+<button class="gen5" onclick="loadGen(494,649)">Gen 5</button>
+<button class="gen6" onclick="loadGen(650,721)">Gen 6</button>
+<button class="gen7" onclick="loadGen(722,809)">Gen 7</button>
+<button class="gen8" onclick="loadGen(810,905)">Gen 8</button>
+<button class="gen9" onclick="loadGen(906,1025)">Gen 9</button>
+</div>
+
+<div class="container" id="pokedex"></div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+<div class="modal-content" id="modalContent">
+<span class="close" onclick="closeModal()">✖</span>
+</div>
+</div>
+
+<script>
+
+const container=document.getElementById("pokedex")
+const searchInput=document.getElementById("search")
+const typeFilter=document.getElementById("typeFilter")
+const modal=document.getElementById("modal")
+const modalContent=document.getElementById("modalContent")
+
+let currentData=[]
+
+const typeIcons={
+normal:"⚪",
+fire:"🔥",
+water:"💧",
+electric:"⚡",
+grass:"🌿",
+ice:"❄️",
+fighting:"🥊",
+poison:"☠️",
+ground:"🌍",
+flying:"🕊️",
+psychic:"🔮",
+bug:"🐛",
+rock:"🪨",
+ghost:"👻",
+dragon:"🐉",
+dark:"🌑",
+steel:"⚙️",
+fairy:"✨"
+}
+
+/* LOAD GENERATION */
+
+async function loadGen(start,end){
+
+container.innerHTML='<div class="loading">Loading Pokémon...</div>'
+currentData=[]
+
+const promises=[]
+
+for(let i=start;i<=end;i++){
+promises.push(fetch(`https://pokeapi.co/api/v2/pokemon/${i}`).then(r=>r.json()))
+}
+
+currentData=await Promise.all(promises)
+
+render(currentData)
+
+}
+
+/* RENDER CARD */
+
+function render(data){
+
+container.innerHTML=""
+
+data.forEach(p=>{
+
+const types=p.types.map(t=>
+`<span class="type ${t.type.name}">
+${typeIcons[t.type.name]||""} ${t.type.name}
+</span>`).join("")
+
+container.innerHTML+=`
+
+<div class="card" onclick="openModal(${p.id})">
+
+<img src="${p.sprites.other['official-artwork'].front_default}">
+
+<div class="number">#${String(p.id).padStart(4,'0')}</div>
+
+<div class="name">${p.name}</div>
+
+<div>${types}</div>
+
+</div>
+
+`
+
+})
+
+}
+
+/* SEARCH + FILTER */
+
+function applyFilter(){
+
+let filtered=currentData.filter(p=>
+p.name.includes(searchInput.value.toLowerCase())
+)
+
+if(typeFilter.value){
+
+filtered=filtered.filter(p=>
+p.types.some(t=>t.type.name===typeFilter.value)
+)
+
+}
+
+render(filtered)
+
+}
+
+searchInput.addEventListener("input",applyFilter)
+typeFilter.addEventListener("change",applyFilter)
+
+/* MODAL */
+
+function openModal(id){
+
+const p=currentData.find(p=>p.id===id)
+
+const stats=p.stats.map(s=>
+`<div class="stat">${s.stat.name}: ${s.base_stat}</div>`
+).join("")
+
+modalContent.innerHTML=`
+
+<span class="close" onclick="closeModal()">✖</span>
+
+<h2 style="text-transform:capitalize">${p.name}</h2>
+
+<img src="${p.sprites.other['official-artwork'].front_default}">
+
+<div>${stats}</div>
+
+<button class="play-btn" onclick="playCry(${p.id})">
+🔊 Play Cry
+</button>
+
+`
+
+modal.style.display="flex"
+
+}
+
+function closeModal(){
+modal.style.display="none"
+}
+
+/* PLAY CRY (FIXED) */
+
+function playCry(id){
+
+const p=currentData.find(p=>p.id===id)
+
+if(!p)return
+
+const cry=p.cries?.latest || p.cries?.legacy
+
+if(!cry){
+alert("Cry tidak tersedia")
+return
+}
+
+const audio=new Audio(cry)
+
+audio.volume=1
+
+audio.play()
+
+}
+
+/* AUTO LOAD */
+
+loadGen(1,151)
+
+</script>
+
+</body>
+</html>
